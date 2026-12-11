@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F4EF">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="おかいもの">
+<title>おかいものリスト</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F4EF;--card:#fff;--ink:#1F2A24;--muted:#5E6B63;--line:#E4E8E5;--soft:#F0F2F0;--edge:#D5DBD7;--green:#2F7A55;--green-d:#235E41;--green-l:#E3F0E9;--coral:#C2552F;--coral-d:#9C3F1E;--coral-l:#FBEAE3;--done:#6B756F;--red:#A3341A}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+button,input{font-family:inherit;color:inherit;font-size:inherit}
+button,a,.tg{touch-action:manipulation;cursor:pointer}
+button{-webkit-user-select:none;user-select:none}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+header{padding:calc(env(safe-area-inset-top) + 14px) 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header:empty{display:none}
+.sub{font-size:13px;color:var(--muted);font-weight:500}
+h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:.02em}
+.avs{display:flex}
+.av{width:36px;height:36px;border-radius:50%;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;border:3px solid var(--bg);flex-shrink:0}
+.av+.av{margin-left:-10px}
+.av.sm{width:24px;height:24px;font-size:11px;border:none}
+.av.py{background:var(--green)}.av.pi{background:var(--coral)}.av.px{background:#6B756F}
+main{flex:1;padding:0 16px calc(env(safe-area-inset-bottom) + 200px)}
+main.short{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
+.card{background:var(--card);border-radius:16px}
+.progress{padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.prow{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.prow span{color:var(--muted);text-align:right}
+.bar{height:8px;border-radius:8px;background:#E7EBE8;overflow:hidden}
+.bar>div{height:100%;background:var(--green);border-radius:8px;transition:width .3s}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 15px;border-radius:20px;border:1px solid var(--edge);background:#fff;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+.chip.g[aria-pressed=true]{background:var(--green);border-color:var(--green)}
+.chip.pri[aria-pressed=true]{background:#8A5D00;border-color:#8A5D00}
+.filters{margin-bottom:16px}
+.cat{margin-bottom:16px}
+.cat h2{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 6px 6px}
+.cat .card{overflow:hidden}
+.item{display:flex;align-items:center;border-bottom:1px solid var(--soft)}
+.item:last-child{border-bottom:none}
+.item.hot{background:#FFF8E6}
+.tg{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 4px 10px 14px;min-height:60px;border:none;background:none;text-align:left}
+.box{width:26px;height:26px;border-radius:50%;border:2px solid #B9C2BC;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.done .box{background:var(--green);border-color:var(--green)}
+.nm{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.nm b{font-size:16px;font-weight:700;overflow-wrap:anywhere}
+.q{font-size:13px;color:var(--muted);font-weight:400;margin-left:8px;white-space:nowrap}
+.nm small{font-size:12px;color:var(--muted);line-height:1.5}
+.nm small.bought{color:var(--green-d);font-weight:500}
+.done .nm b{color:var(--done);text-decoration:line-through}
+.new{font-size:10px;font-weight:700;color:var(--coral-d);background:var(--coral-l);padding:2px 6px;border-radius:6px;margin-left:6px;vertical-align:2px}
+.due{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--soft);color:var(--ink);margin-right:6px;white-space:nowrap}
+.due.over{background:#FBE3DD;color:var(--red)}.due.today{background:var(--coral-l);color:var(--coral-d)}.due.soon{background:#FFF1D6;color:#6E4A00}
+.st{width:40px;height:44px;border:none;background:none;display:flex;align-items:center;justify-content:center;color:#8A948E;flex-shrink:0}
+.st[aria-pressed=true]{color:#B07800}
+.who{width:26px;height:26px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.who.py{background:var(--green-l);color:var(--green-d)}.who.pi{background:var(--coral-l);color:var(--coral-d)}.who.px{background:var(--soft);color:var(--muted)}
+.ed{width:44px;height:44px;border:none;background:none;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0;margin:0 2px}
+.btn{min-height:52px;border-radius:26px;border:none;background:var(--green);color:#fff;font-weight:700;font-size:16px;padding:0 20px;width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.btn:disabled{opacity:.6}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--edge)}
+.btn.danger{background:#fff;color:var(--red);border:1px solid #E6C4B8}
+.btn.sm{min-height:44px;font-size:14px}
+.empty{text-align:center;color:var(--muted);padding:48px 16px;font-size:14px;line-height:1.8}
+nav#bottom{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:5}
+nav#bottom:empty{display:none}
+.bin{max-width:480px;margin:0 auto;padding:10px 16px 0}
+.quick{display:flex;gap:8px;margin-bottom:4px}
+.quick input{flex:1;min-width:0;height:46px;border-radius:23px;border:1px solid var(--edge);background:var(--bg);padding:0 18px;font-size:16px;-webkit-appearance:none;appearance:none}
+.plus{width:46px;height:46px;border-radius:50%;border:none;background:var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tabs{display:flex;justify-content:space-around;padding:2px 0 max(env(safe-area-inset-bottom),8px)}
+.tab{min-width:72px;min-height:50px;border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--muted)}
+.tab[aria-current=page]{color:var(--green);font-weight:700}
+#toast{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:448px;background:var(--ink);color:#fff;border-radius:14px;padding:11px 14px;font-size:13px;display:flex;gap:10px;align-items:center;opacity:0;pointer-events:none;transition:opacity .25s;z-index:6}
+#toast.show{opacity:1}
+#sheet{position:fixed;inset:0;background:rgba(31,42,36,.45);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+#sheet[hidden]{display:none}
+.sh{background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:16px;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.grip{width:40px;height:5px;border-radius:3px;background:var(--edge);align-self:center}
+.shh{display:flex;justify-content:space-between;align-items:center}
+.shh h2{margin:0;font-size:20px;font-weight:800}
+.x{width:44px;height:44px;border-radius:50%;border:none;background:var(--soft);display:flex;align-items:center;justify-content:center}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label,.lbl{font-size:12px;font-weight:700;color:var(--muted)}
+.fld input{height:48px;border-radius:12px;border:1px solid var(--edge);padding:0 14px;font-size:16px;background:#fff;width:100%;-webkit-appearance:none;appearance:none}
+.fld input[type=date]{min-width:0;display:flex;align-items:center;color:var(--ink)}
+.fld input:focus,.quick input:focus{outline:2px solid var(--green);outline-offset:-1px}
+.row2{display:flex;gap:10px}.row2 .fld:first-child{flex:1}.row2 .fld:last-child{width:110px}
+.duerow{display:flex;gap:8px;align-items:center}.duerow input{flex:1}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.stat{padding:14px;display:flex;flex-direction:column;gap:4px}.stat span{font-size:12px;color:var(--muted)}.stat b{font-size:20px;font-weight:800;overflow-wrap:anywhere}
+.day{margin-bottom:18px}
+.dayh{display:flex;justify-content:space-between;align-items:baseline;padding:0 6px;margin-bottom:8px;font-size:14px;font-weight:800}
+.dayh span{font-size:12px;color:var(--muted);font-weight:400}
+.hrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--soft)}
+.hrow:last-child{border-bottom:none}
+.ok{width:24px;height:24px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.again{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--edge);background:#fff;font-size:12px;flex-shrink:0}
+.sec{padding:16px;margin-bottom:14px;display:flex;flex-direction:column;gap:12px}
+.sec h2{margin:0;font-size:15px;font-weight:800}
+.code{font-size:24px;font-weight:800;letter-spacing:.08em;text-align:center;padding:12px;background:var(--bg);border-radius:12px;-webkit-user-select:all;user-select:all}
+.note{font-size:13px;color:var(--muted);line-height:1.7;margin:0}
+.demo{background:#FFF4D6;color:#5C4300;border-radius:12px;padding:10px 14px;font-size:12px;line-height:1.6;margin-bottom:12px}
+.setup{padding:calc(env(safe-area-inset-top) + 40px) 24px 40px;display:flex;flex-direction:column;gap:18px}
+.hero{display:flex;align-items:center;gap:14px}
+.hero img{width:64px;height:64px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.pick2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pick2 button{min-height:84px;border-radius:18px;border:2px solid var(--edge);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:16px;font-weight:700}
+.pick2 button[aria-pressed=true]{border-color:var(--green);background:var(--green-l)}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.err{color:var(--red);font-size:13px;margin:0}
+.clean{margin:4px 0 16px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#cat{position:fixed;left:0;top:0;width:52px;height:52px;border-radius:50%;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.22);pointer-events:none;z-index:50;will-change:transform;transition:opacity .3s;opacity:0}
+#cat.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hd"></header>
+  <main id="main"><div class="empty">読み込み中…</div></main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <nav id="bottom"></nav>
+</div>
+<div id="sheet" hidden></div>
+<img id="cat" src="cat.png" alt="" aria-hidden="true">
+
+<script type="module">
+import { firebaseConfig } from './config.js';
+
+const DEMO = !firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('YOUR_');
+const FB_VER = '10.12.2';
+
+// ───────── 設定 ─────────
+const PEOPLE = ['ようたろう', 'いうみ'];
+const STORES = ['スーパー', 'コストコ', 'その他'];
+const pcls = (n) => n === 'ようたろう' ? 'py' : n === 'いうみ' ? 'pi' : 'px';
+
+const ICON = {
+  check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  pencil: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+  plus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  list: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  hist: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>',
+  share: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"/></svg>'
+};
+const STAR = (on) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>`;
+
+// ───────── 小物 ─────────
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ls = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const rand = (n) => { const a = new Uint32Array(n); crypto.getRandomValues(a); return Array.from(a, (x) => ALPHA[x % ALPHA.length]).join(''); };
+const normCode = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const fmtCode = (c) => c.replace(/(.{4})(?=.)/g, '$1-');
+const initial = (n) => Array.from(String(n || '?'))[0];
+const HOUR = 36e5, DAY = 864e5, WD = '日月火水木金土';
+const hhmm = (t) => { const d = new Date(t); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const day0 = (x) => new Date(x).setHours(0, 0, 0, 0);
+const when = (t) => { const d = new Date(t), diff = Math.round((day0(Date.now()) - day0(t)) / DAY); return (diff === 0 ? '今日 ' : diff === 1 ? '昨日 ' : `${d.getMonth() + 1}/${d.getDate()} `) + hhmm(t); };
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function dueInfo(due) {
+  if (!due) return null;
+  const [y, m, d] = due.split('-').map(Number);
+  const t = new Date(y, m - 1, d), diff = Math.round((t - day0(Date.now())) / DAY);
+  const md = `${m}/${d}(${WD[t.getDay()]})`;
+  if (diff < 0) return { cls: 'over', text: `期限切れ ${md}` };
+  if (diff === 0) return { cls: 'today', text: '今日まで' };
+  if (diff === 1) return { cls: 'soon', text: '明日まで' };
+  return { cls: '', text: `${md}まで` };
+}
+
+// ───────── 状態 ─────────
+const S = {
+  name: PEOPLE.includes(ls.get('kaimono-name')) ? ls.get('kaimono-name') : '',
+  code: ls.get('kaimono-list') || '',
+  pendingCode: '', typedCode: '',
+  items: [], ready: false,
+  tab: 'list', store: 'すべて', sheet: null
+};
+let B = null, unsub = null, cleaned = false;
+
+// ───────── データの保存先（本番：Firebase／未設定時：この端末だけのお試し）─────────
+function localBackend() {
+  const K = 'kaimono-demo';
+  let db; try { db = JSON.parse(ls.get(K)) || { lists: {} }; } catch (e) { db = { lists: {} }; }
+  const save = () => ls.set(K, JSON.stringify(db));
+  let emit = () => {};
+  return {
+    uid: '',
+    async init() { let u = ls.get('kaimono-uid'); if (!u) { u = 'u' + rand(10); ls.set('kaimono-uid', u); } this.uid = u; },
+    async createList(code, name) { db.lists[code] = { members: { [this.uid]: name }, items: {} }; save(); },
+    async joinList(code, name) { if (!db.lists[code]) return false; db.lists[code].members[this.uid] = name; save(); return true; },
+    async setName(code, name) { if (db.lists[code]) { db.lists[code].members[this.uid] = name; save(); } },
+    subscribe(code, onItems) {
+      emit = () => { const l = db.lists[code] || { items: {} }; onItems(Object.entries(l.items).map(([id, v]) => ({ id, ...v })), []); };
+      emit();
+      return () => { emit = () => {}; };
+    },
+    async add(code, item) { db.lists[code].items[rand(16)] = item; save(); emit(); },
+    async update(code, id, patch) { Object.assign(db.lists[code].items[id], patch); save(); emit(); },
+    async remove(code, id) { delete db.lists[code].items[id]; save(); emit(); },
+    async batchUpdate(code, ids, patch) { ids.forEach((id) => Object.assign(db.lists[code].items[id], patch)); save(); emit(); }
+  };
+}
+
+async function firebaseBackend() {
+  const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+  const [{ initializeApp }, A, F] = await Promise.all([
+    import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')
+  ]);
+  const app = initializeApp(firebaseConfig);
+  const auth = A.getAuth(app);
+  let db;
+  try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
+  catch (e) { db = F.getFirestore(app); }
+  if (auth.authStateReady) await auth.authStateReady();
+  if (!auth.currentUser) await A.signInAnonymously(auth);
+  const listRef = (code) => F.doc(db, 'lists', code);
+  const itemsRef = (code) => F.collection(db, 'lists', code, 'items');
+  const itemRef = (code, id) => F.doc(db, 'lists', code, 'items', id);
+  return {
+    uid: auth.currentUser.uid,
+    async createList(code, name) { await F.setDoc(listRef(code), { createdAt: Date.now(), members: { [this.uid]: name } }); },
+    async joinList(code, name) {
+      const s = await F.getDoc(listRef(code));
+      if (!s.exists()) return false;
+      await F.updateDoc(listRef(code), { ['members.' + this.uid]: name });
+      return true;
+    },
+    async setName(code, name) { await F.updateDoc(listRef(code), { ['members.' + this.uid]: name }); },
+    subscribe(code, onItems, onError) {
+      let first = true;
+      return F.onSnapshot(itemsRef(code), (snap) => {
+        const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const changes = first ? [] : snap.docChanges()
+          .filter((c) => !c.doc.metadata.hasPendingWrites)
+          .map((c) => ({ type: c.type, item: { id: c.doc.id, ...c.doc.data() } }));
+        first = false;
+        onItems(items, changes);
+      }, onError);
+    },
+    add: (code, item) => F.addDoc(itemsRef(code), item),
+    update: (code, id, patch) => F.updateDoc(itemRef(code, id), patch),
+    remove: (code, id) => F.deleteDoc(itemRef(code, id)),
+    async batchUpdate(code, ids, patch) { const b = F.writeBatch(db); ids.forEach((id) => b.update(itemRef(code, id), patch)); await b.commit(); }
+  };
+}
+
+const fail = (e) => { console.error(e); toast('保存できませんでした。通信状況を確認してください'); };
+
+// ───────── 品物の操作 ─────────
+const defStore = () => S.store !== 'すべて' ? S.store : 'スーパー';
+const newItem = (name, qty = '', store = defStore(), memo = '', star = false, due = '') => ({
+  name, qty, star: !!star, store, memo, due,
+  by: S.name, byUid: B.uid, at: Date.now(),
+  done: false, doneBy: '', doneByUid: '', doneAt: 0, archived: false
+});
+
+function quickAdd(text) {
+  for (const p of text.split(/[、,，\n]/).map((s) => s.trim()).filter(Boolean)) {
+    const star = /^[★☆!！]/.test(p); // 先頭に★や!を付けると優先
+    const q = p.replace(/^[★☆!！]+\s*/, '');
+    if (!q) continue;
+    const m = q.match(/^(.*?)[\s　]+([0-9０-９]+\S*)$/); // 「牛乳 2本」→ 品名と数量
+    const it = m ? newItem(m[1].trim(), m[2], defStore(), '', star) : newItem(q, '', defStore(), '', star);
+    B.add(S.code, it).catch(fail);
+  }
+}
+
+function toggle(id) {
+  const i = S.items.find((x) => x.id === id); if (!i) return;
+  const patch = i.done
+    ? { done: false, doneBy: '', doneByUid: '', doneAt: 0 }
+    : { done: true, doneBy: S.name, doneByUid: B.uid, doneAt: Date.now() };
+  B.update(S.code, id, patch).catch(fail);
+}
+function toggleStar(id) {
+  const i = S.items.find((x) => x.id === id); if (!i) return;
+  B.update(S.code, id, { star: !i.star }).catch(fail);
+}
+function archiveDone() {
+  const ids = S.items.filter((i) => i.done && !i.archived).map((i) => i.id);
+  if (ids.length) B.batchUpdate(S.code, ids, { archived: true }).then(() => toast('購入済みを履歴に移しました')).catch(fail);
+}
+function again(id) {
+  const i = S.items.find((x) => x.id === id); if (!i) return;
+  B.add(S.code, newItem(i.name, i.qty, i.store || 'スーパー', i.memo, i.star)).catch(fail);
+  toast(`「${esc(i.name)}」をリストに戻しました`);
+}
+
+// 起動時に1回：12時間たった購入済みは履歴へ、90日を過ぎた履歴は削除
+function cleanup() {
+  if (cleaned) return; cleaned = true;
+  const now = Date.now();
+  const stale = S.items.filter((i) => i.done && !i.archived && i.doneAt < now - 12 * HOUR).map((i) => i.id);
+  if (stale.length) B.batchUpdate(S.code, stale, { archived: true }).catch(() => {});
+  S.items.filter((i) => i.archived && i.doneAt && i.doneAt < now - 90 * DAY).forEach((i) => B.remove(S.code, i.id).catch(() => {}));
+}
+
+function topNames(n, excludeActive) {
+  const active = new Set(S.items.filter((i) => !i.done && !i.archived).map((i) => i.name));
+  const cnt = {};
+  S.items.filter((i) => i.done).forEach((i) => { cnt[i.name] = (cnt[i.name] || 0) + 1; });
+  return Object.entries(cnt).filter(([k]) => !excludeActive || !active.has(k)).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k]) => k);
+}
+
+// ───────── お知らせ ─────────
+let tt;
+function toast(html) {
+  const t = $('#toast');
+  t.style.bottom = S.tab === 'list' && S.code ? 'calc(env(safe-area-inset-bottom) + 132px)' : 'calc(env(safe-area-inset-bottom) + 78px)';
+  t.innerHTML = html; t.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3500);
+}
+const avSm = (n) => `<span class="av sm ${pcls(n)}" aria-hidden="true">${esc(initial(n))}</span>`;
+function notify(changes) {
+  const now = Date.now();
+  for (const { type, item: i } of changes) {
+    if (type === 'added' && i.byUid !== B.uid && i.at > now - 2 * 6e4) toast(`${avSm(i.by)}<span>${esc(i.by)}が「${esc(i.name)}」を追加しました</span>`);
+    else if (type === 'modified' && i.done && i.doneByUid !== B.uid && i.doneAt > now - 2 * 6e4) toast(`${avSm(i.doneBy)}<span>${esc(i.doneBy)}が「${esc(i.name)}」を買いました</span>`);
+  }
+}
+
+// ───────── 画面 ─────────
+const demoNote = () => DEMO ? '<div class="demo">Firebaseが未設定のため、この端末だけに保存されるお試しモードで動いています。</div>' : '';
+
+function renderSetup(err = '') {
+  $('#hd').innerHTML = ''; $('#bottom').innerHTML = '';
+  const joining = !!S.pendingCode;
+  $('#main').className = 'short';
+  $('#main').innerHTML = `<div class="setup">
+    <div class="hero"><img src="cat.png" alt=""><div><div class="sub">ようたろう・いうみ</div><h1>おかいものリスト</h1></div></div>
+    ${demoNote()}
+    <div class="fld"><span class="lbl" id="l-me">あなたはどちら？</span>
+      <div class="pick2" role="group" aria-labelledby="l-me">${PEOPLE.map((n) => `<button data-a="me" data-v="${n}" aria-pressed="${S.name === n}"><span class="av ${pcls(n)}" aria-hidden="true">${initial(n)}</span>${n}</button>`).join('')}</div>
+    </div>
+    ${joining
+      ? `<p class="note">共有されたリスト（${fmtCode(S.pendingCode)}）に参加します。</p>
+         <button class="btn" data-a="join">はじめる</button>
+         <button class="btn ghost" data-a="cancelJoin">新しいリストを作る</button>`
+      : `<button class="btn" data-a="create">新しいリストを作る</button>
+         <div class="or">または</div>
+         <div class="fld"><label for="cd">共有コードで参加</label><input id="cd" value="${esc(S.typedCode)}" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+         <button class="btn ghost" data-a="join">参加する</button>`}
+    ${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
+  </div>`;
+}
+
+function renderHeader() {
+  const titles = { list: 'おかいものリスト', hist: '購入済み・履歴', share: '共有・設定' };
+  $('#hd').innerHTML = `<div><div class="sub">${esc(S.name)}で使用中</div><h1>${titles[S.tab]}</h1></div>
+    <div class="avs" role="img" aria-label="メンバー：ようたろう、いうみ">${PEOPLE.map((n) => `<span class="av ${pcls(n)}">${initial(n)}</span>`).join('')}</div>`;
+}
+
+function renderBottom() {
+  const t = (k, label, icon) => `<button class="tab" data-a="tab" data-t="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${icon}${label}</button>`;
+  $('#bottom').innerHTML = `<div class="bin">
+    ${S.tab === 'list' ? `<form class="quick" id="qf" autocomplete="off"><label class="sr" for="qi">買うものを追加</label><input id="qi" enterkeyhint="done" autocorrect="off" placeholder="買うものを入力（例：牛乳 2本）"><button type="submit" class="plus" aria-label="追加（空欄なら詳しく追加）">${ICON.plus}</button></form>` : ''}
+    <div class="tabs">${t('list', 'リスト', ICON.list)}${t('hist', '履歴', ICON.hist)}${t('share', '共有・設定', ICON.share)}</div>
+  </div>`;
+}
+
+function itemRow(i) {
+  const mine = i.by === S.name;
+  const isNew = !i.done && !mine && i.at > Date.now() - 6 * HOUR;
+  const du = !i.done ? dueInfo(i.due) : null;
+  const info = [S.store === 'すべて' ? i.store : '', i.memo ? '備考：' + i.memo : ''].filter(Boolean).map(esc).join('・');
+  const line = (du ? `<span class="due ${du.cls}">${du.text}</span>` : '') + info;
+  return `<div class="item ${i.done ? 'done' : ''} ${i.star && !i.done ? 'hot' : ''}">
+    <button class="tg" data-a="toggle" data-id="${i.id}" aria-pressed="${!!i.done}">
+      <span class="box">${i.done ? ICON.check : ''}</span>
+      <span class="nm"><b>${esc(i.name)}${i.qty ? `<span class="q">${esc(i.qty)}</span>` : ''}${isNew ? '<span class="new">NEW</span>' : ''}</b>${line ? `<small>${line}</small>` : ''}${i.done ? `<small class="bought">${esc(i.doneBy)}が購入・${when(i.doneAt)}</small>` : ''}</span>
+    </button>
+    <button class="st" data-a="star" data-id="${i.id}" aria-pressed="${!!i.star}" aria-label="${esc(i.name)}を優先">${STAR(i.star)}</button>
+    <span class="who ${pcls(i.by)}" title="${esc(i.by)}が追加">${esc(initial(i.by))}</span>
+    <button class="ed" data-a="edit" data-id="${i.id}" aria-label="${esc(i.name)}を編集">${ICON.pencil}</button>
+  </div>`;
+}
+
+function renderList() {
+  if (!S.ready) return '<div class="empty">読み込み中…</div>';
+  const all = S.items.filter((i) => !i.archived);
+  const total = all.length, done = all.filter((i) => i.done).length;
+  if (!total) return `${demoNote()}<div class="empty">リストは空です。<br>下の入力欄から買うものを追加しましょう。<br>「牛乳、卵 1パック」のようにまとめて入力でき、<br>先頭に★を付けると優先になります。</div>`;
+  const items = S.store === 'すべて' ? all : all.filter((i) => (i.store || 'スーパー') === S.store);
+  const todo = items.filter((i) => !i.done).sort((a, b) => ((b.star ? 1 : 0) - (a.star ? 1 : 0)) || (a.due || '9999').localeCompare(b.due || '9999') || (a.at - b.at));
+  const got = items.filter((i) => i.done).sort((a, b) => b.doneAt - a.doneAt);
+  const today = ymd(new Date());
+  const over = all.filter((i) => !i.done && i.due && i.due < today).length;
+  const stars = all.filter((i) => i.star && !i.done).length;
+  const extra = [stars ? `★ ${stars}` : '', over ? `期限切れ ${over}` : ''].filter(Boolean).join('・');
+  return `${demoNote()}
+    <div class="card progress">
+      <div class="prow"><b>${total}品中 ${done}品 購入済み</b><span>残り ${total - done}品${extra ? `（${extra}）` : ''}</span></div>
+      <div class="bar"><div style="width:${Math.round(done / total * 100)}%"></div></div>
+    </div>
+    <div class="chips filters" role="group" aria-label="お店で絞り込み">${['すべて', ...STORES].map((s) => `<button class="chip" data-a="store" data-s="${s}" aria-pressed="${S.store === s}">${s}</button>`).join('')}</div>
+    ${todo.length ? `<section class="cat"><h2>買うもの</h2><div class="card">${todo.map(itemRow).join('')}</div></section>` : `<div class="empty" style="padding:24px 16px">${got.length ? 'すべて購入済みです。' : `${esc(S.store)}で買うものはありません。`}</div>`}
+    ${got.length ? `<section class="cat"><h2>購入済み</h2><div class="card">${got.map(itemRow).join('')}</div></section>` : ''}
+    ${done ? '<div class="clean"><button class="btn ghost sm" data-a="clean">購入済みを片付ける（履歴へ移す）</button></div>' : ''}`;
+}
+
+function dayLabel(t) {
+  const d = new Date(t), diff = Math.round((day0(Date.now()) - day0(t)) / DAY);
+  const base = `${d.getMonth() + 1}月${d.getDate()}日(${WD[d.getDay()]})`;
+  return diff === 0 ? '今日 ' + base : diff === 1 ? '昨日 ' + base : base;
+}
+
+function renderHistory() {
+  const h = S.items.filter((i) => i.done).sort((a, b) => b.doneAt - a.doneAt);
+  if (!h.length) return '<div class="empty">まだ履歴はありません。<br>リストで購入済みにした品物がここに並びます。</div>';
+  const now = new Date();
+  const month = h.filter((i) => { const d = new Date(i.doneAt); return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth(); }).length;
+  const days = [];
+  for (const i of h) {
+    const k = new Date(i.doneAt).toDateString();
+    if (!days.length || days[days.length - 1].k !== k) days.push({ k, t: i.doneAt, list: [] });
+    days[days.length - 1].list.push(i);
+  }
+  return `<div class="stats">
+      <div class="card stat"><span>今月買った品数</span><b>${month}品</b></div>
+      <div class="card stat"><span>よく買うもの</span><b>${esc(topNames(2).join('・') || '—')}</b></div>
+    </div>
+    ${days.map((d) => `<section class="day"><div class="dayh">${dayLabel(d.t)}<span>${d.list.length}品</span></div><div class="card">
+      ${d.list.map((i) => `<div class="hrow"><span class="ok">${ICON.check}</span>
+        <span class="nm"><b>${esc(i.name)}${i.qty ? `<span class="q">${esc(i.qty)}</span>` : ''}</b><small>${esc(i.doneBy)}が購入・${esc(i.store || '')}・${hhmm(i.doneAt)}</small></span>
+        <button class="again" data-a="again" data-id="${i.id}" aria-label="${esc(i.name)}をもう一度リストに追加">もう一度</button></div>`).join('')}
+    </div></section>`).join('')}`;
+}
+
+const shareLink = () => { const u = new URL(location.href); u.search = '?list=' + S.code; u.hash = ''; return u.toString(); };
+
+function renderShare() {
+  const link = shareLink();
+  const other = PEOPLE.find((n) => n !== S.name) || 'いうみ';
+  const msg = `おかいものリストを共有するね。開いて「${other}」を選んでね。\n${link}`;
+  return `${demoNote()}
+    <section class="card sec"><h2>リストを共有する</h2>
+      <p class="note">このリンクを相手に送ると、同じリストに参加できます。</p>
+      <div class="code" aria-label="共有コード">${fmtCode(S.code)}</div>
+      <a class="btn" href="https://line.me/R/msg/text/?${encodeURIComponent(msg)}" target="_blank" rel="noopener">LINEで送る</a>
+      <button class="btn ghost" data-a="copy">リンクをコピー</button>
+    </section>
+    <section class="card sec"><h2>この端末を使う人</h2>
+      <div class="chips" role="group" aria-label="この端末を使う人">${PEOPLE.map((n) => `<button class="chip g" data-a="switchMe" data-v="${n}" aria-pressed="${S.name === n}">${n}</button>`).join('')}</div>
+    </section>
+    <section class="card sec"><h2>ねこカーソル</h2>
+      <div class="sw"><span>画面をさわると猫がついてきます</span><button class="chip g" data-a="catToggle" aria-pressed="${catOn()}">${catOn() ? 'オン' : 'オフ'}</button></div>
+    </section>
+    <section class="card sec"><h2>ホーム画面に追加する（iPhone）</h2>
+      <p class="note">Safariで開き、下の共有ボタン →「ホーム画面に追加」。<br>ホーム画面から初めて開いたときは、もう一度「ようたろう／いうみ」を選んでください。</p>
+    </section>
+    <button class="btn danger" data-a="leave">この端末でリストから抜ける</button>`;
+}
+
+function renderMain() {
+  const m = $('#main');
+  m.className = S.tab === 'list' ? '' : 'short';
+  m.innerHTML = S.tab === 'list' ? renderList() : S.tab === 'hist' ? renderHistory() : renderShare();
+}
+function renderShell() { renderHeader(); renderMain(); renderBottom(); }
+
+// ───────── 追加・編集シート ─────────
+function openSheet(id) {
+  const it = id ? S.items.find((i) => i.id === id) : null;
+  S.sheet = { id, star: !!it?.star, store: it?.store || defStore() };
+  const edit = !!it, freq = edit ? [] : topNames(8, true);
+  const sh = $('#sheet');
+  sh.innerHTML = `<form class="sh" id="sf" role="dialog" aria-modal="true" aria-labelledby="sh-t" autocomplete="off">
+    <div class="grip"></div>
+    <div class="shh"><h2 id="sh-t">${edit ? '品物を編集' : '品物を追加'}</h2><button type="button" class="x" data-a="close" aria-label="閉じる">${ICON.x}</button></div>
+    <div class="row2">
+      <div class="fld"><label for="f-name">品名</label><input id="f-name" required maxlength="60" value="${esc(it?.name)}" autocorrect="off"></div>
+      <div class="fld"><label for="f-qty">数量</label><input id="f-qty" maxlength="20" value="${esc(it?.qty)}" placeholder="例：2個"></div>
+    </div>
+    ${freq.length ? `<div class="fld"><span class="lbl">よく買うもの</span><div class="chips">${freq.map((n) => `<button type="button" class="chip" data-a="freq" data-n="${esc(n)}">＋ ${esc(n)}</button>`).join('')}</div></div>` : ''}
+    <div class="fld"><span class="lbl" id="l-store">買う場所</span><div class="chips" id="c-store" role="group" aria-labelledby="l-store">${STORES.map((s) => `<button type="button" class="chip g" data-a="pick" data-v="${s}" aria-pressed="${S.sheet.store === s}">${s}</button>`).join('')}</div></div>
+    <div class="fld"><span class="lbl">優先度</span><div class="chips"><button type="button" class="chip pri" data-a="pickstar" aria-pressed="${S.sheet.star}">★ 優先して買う</button></div></div>
+    <div class="fld"><label for="f-due">いつまでに（任意）</label>
+      <div class="duerow"><input id="f-due" type="date" value="${esc(it?.due || '')}"><button type="button" class="chip" data-a="clearDue">なし</button></div>
+      <div class="chips"><button type="button" class="chip" data-a="setDue" data-v="0">今日</button><button type="button" class="chip" data-a="setDue" data-v="1">明日</button><button type="button" class="chip" data-a="setDue" data-v="sat">今週の土曜</button></div>
+    </div>
+    <div class="fld"><label for="f-memo">備考（任意）</label><input id="f-memo" maxlength="80" value="${esc(it?.memo)}" placeholder="例：無糖のもの、銘柄指定、特売なら多めに"></div>
+    <button type="submit" class="btn">${edit ? '保存する' : 'リストに追加する'}</button>
+    ${edit ? '<button type="button" class="btn danger" data-a="delete">この品物を削除</button>' : ''}
+  </form>`;
+  sh.hidden = false;
+}
+function setPick(v) { S.sheet.store = v; document.querySelectorAll('#c-store .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.v === v))); }
+function closeSheet() { $('#sheet').hidden = true; $('#sheet').innerHTML = ''; S.sheet = null; }
+function saveSheet() {
+  const name = $('#f-name').value.trim(); if (!name) return $('#f-name').focus();
+  const qty = $('#f-qty').value.trim(), memo = $('#f-memo').value.trim(), due = $('#f-due').value || '';
+  const { id, star, store } = S.sheet;
+  if (id) B.update(S.code, id, { name, qty, memo, store, star, due }).catch(fail);
+  else B.add(S.code, newItem(name, qty, store, memo, star, due)).catch(fail);
+  closeSheet();
+}
+
+// ───────── ねこカーソル ─────────
+const catOn = () => ls.get('kaimono-cat') !== 'off';
+const cat = (() => {
+  const el = $('#cat'), R = 26;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let x = innerWidth - 70, y = innerHeight - 220, tx = x, ty = y, raf = 0, hop = 0;
+  const draw = () => {
+    const dx = tx - x, dy = ty - y;
+    x += still ? dx : dx * 0.16; y += still ? dy : dy * 0.16;
+    hop *= 0.85;
+    const tilt = Math.max(-22, Math.min(22, dx * 0.4));
+    el.style.transform = `translate(${x - R}px,${y - R - hop * 14}px) rotate(${tilt}deg) scale(${1 + hop * 0.12})`;
+    raf = (Math.abs(dx) + Math.abs(dy) > 0.4 || hop > 0.02) ? requestAnimationFrame(draw) : 0;
+  };
+  const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  const aim = (e) => {
+    if (!catOn()) return;
+    if (e.pointerType === 'mouse') { tx = e.clientX + 30; ty = e.clientY + 30; }
+    else { tx = e.clientX; ty = Math.max(R + 8, e.clientY - 64); } // 指で隠れないよう少し上に
+    go();
+  };
+  addEventListener('pointermove', aim, { passive: true });
+  addEventListener('pointerdown', (e) => { aim(e); if (catOn()) { hop = 1; go(); } }, { passive: true });
+  addEventListener('resize', () => { tx = Math.min(tx, innerWidth - R); ty = Math.min(ty, innerHeight - R); go(); });
+  const show = () => { el.classList.toggle('on', catOn()); go(); };
+  show();
+  return { show };
+})();
+
+// ───────── 起動 ─────────
+function start() {
+  ls.set('kaimono-list', S.code); ls.set('kaimono-name', S.name);
+  try { const u = new URL(location.href); u.searchParams.set('list', S.code); history.replaceState(null, '', u); } catch (e) {}
+  S.tab = 'list'; S.ready = false; cleaned = false;
+  renderShell();
+  unsub?.();
+  unsub = B.subscribe(S.code,
+    (items, changes) => { S.items = items; S.ready = true; notify(changes); cleanup(); renderMain(); },
+    (e) => { console.error(e); toast('同期でエラーが発生しました（' + esc(e.code || e.message) + '）'); });
+}
+
+async function boot() {
+  const urlCode = normCode(new URLSearchParams(location.search).get('list'));
+  if (urlCode.length === 12 && urlCode !== S.code) S.pendingCode = urlCode;
+  try { B = DEMO ? localBackend() : await firebaseBackend(); await B.init?.(); }
+  catch (e) {
+    console.error(e);
+    $('#main').innerHTML = `<div class="empty">接続できませんでした。<br>通信状況を確認して、もう一度開いてください。<br><small>${esc(e.code || e.message)}</small></div>`;
+    return;
+  }
+  if (S.code && S.name && !S.pendingCode) start(); else renderSetup();
+}
+
+// ───────── 操作 ─────────
+document.addEventListener('click', async (e) => {
+  if (e.target.id === 'sheet') return closeSheet();
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const a = el.dataset.a, id = el.dataset.id;
+  switch (a) {
+    case 'me': S.typedCode = $('#cd')?.value || S.typedCode; S.name = el.dataset.v; renderSetup(); break;
+    case 'create': {
+      if (!S.name) return renderSetup('「ようたろう」か「いうみ」を選んでください');
+      el.disabled = true;
+      const c = rand(12);
+      try { await B.createList(c, S.name); } catch (er) { return renderSetup('作成できませんでした：' + (er.code || er.message)); }
+      S.code = c; start();
+      break;
+    }
+    case 'join': {
+      S.typedCode = $('#cd')?.value || S.typedCode;
+      if (!S.name) return renderSetup('「ようたろう」か「いうみ」を選んでください');
+      const c = S.pendingCode || normCode(S.typedCode);
+      if (c.length !== 12) return renderSetup('共有コードは12文字です');
+      el.disabled = true;
+      let ok = false;
+      try { ok = await B.joinList(c, S.name); } catch (er) { return renderSetup('参加できませんでした：' + (er.code || er.message)); }
+      if (!ok) { S.pendingCode = ''; return renderSetup('このコードのリストが見つかりません'); }
+      S.code = c; S.pendingCode = ''; S.typedCode = ''; start();
+      break;
+    }
+    case 'cancelJoin': S.pendingCode = ''; renderSetup(); break;
+    case 'tab': S.tab = el.dataset.t; renderShell(); window.scrollTo(0, 0); break;
+    case 'store': S.store = el.dataset.s; renderMain(); break;
+    case 'toggle': toggle(id); break;
+    case 'star': toggleStar(id); break;
+    case 'edit': openSheet(id); break;
+    case 'close': closeSheet(); break;
+    case 'pick': setPick(el.dataset.v); break;
+    case 'pickstar': S.sheet.star = !S.sheet.star; el.setAttribute('aria-pressed', String(S.sheet.star)); break;
+    case 'clearDue': $('#f-due').value = ''; break;
+    case 'setDue': {
+      const d = new Date();
+      if (el.dataset.v === 'sat') d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7));
+      else d.setDate(d.getDate() + Number(el.dataset.v));
+      $('#f-due').value = ymd(d);
+      break;
+    }
+    case 'freq': {
+      const n = el.dataset.n;
+      const last = S.items.filter((i) => i.name === n).sort((x, y) => y.at - x.at)[0];
+      $('#f-name').value = n; $('#f-qty').value = last?.qty || '';
+      if (last) { setPick(last.store || 'スーパー'); $('#f-memo').value = last.memo || ''; }
+      break;
+    }
+    case 'delete': B.remove(S.code, S.sheet.id).catch(fail); closeSheet(); break;
+    case 'clean': archiveDone(); break;
+    case 'again': again(id); break;
+    case 'copy': {
+      const link = shareLink();
+      try { await navigator.clipboard.writeText(link); toast('リンクをコピーしました'); }
+      catch (er) { window.prompt('このリンクをコピーしてください', link); }
+      break;
+    }
+    case 'switchMe': S.name = el.dataset.v; ls.set('kaimono-name', S.name); B.setName(S.code, S.name).catch(() => {}); renderHeader(); renderMain(); break;
+    case 'catToggle': ls.set('kaimono-cat', catOn() ? 'off' : 'on'); cat.show(); renderMain(); break;
+    case 'leave': {
+      if (!window.confirm('この端末でリストから抜けます。リストのデータは消えません。よろしいですか？')) return;
+      unsub?.(); unsub = null;
+      ls.del('kaimono-list'); S.code = ''; S.items = []; S.ready = false;
+      try { const u = new URL(location.href); u.searchParams.delete('list'); history.replaceState(null, '', u); } catch (er) {}
+      renderSetup();
+      break;
+    }
+  }
+});
+
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (e.target.id === 'qf') {
+    const inp = $('#qi'), v = inp.value.trim();
+    if (!v) return openSheet(null);
+    quickAdd(v); inp.value = '';
+  } else if (e.target.id === 'sf') saveSheet();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.sheet) closeSheet(); });
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+boot();
+</script>
+</body>
+</html>
