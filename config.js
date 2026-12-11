@@ -1,15 +1,10 @@
-// ─────────────────────────────────────────────
-// Firebase の設定
-// Firebaseコンソール →「プロジェクトの設定」→「マイアプリ」に表示される
-// firebaseConfig の中身をそのまま貼り付けてください。
-//
-// "YOUR_" のままだとデモモード（この端末だけに保存・共有なし）で動きます。
-// ─────────────────────────────────────────────
+// Firebase の設定（Firebaseコンソール →「プロジェクトの設定」→「マイアプリ」の値）
+// ※ Webアプリ用の設定値は公開前提のものです。データの保護は firestore.rules で行っています。
 export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyBLMzBfy4YiU1xzRpYmMWDGQH8SNMPMx34",
+  authDomain: "okaimono-list-f109e.firebaseapp.com",
+  projectId: "okaimono-list-f109e",
+  storageBucket: "okaimono-list-f109e.firebasestorage.app",
+  messagingSenderId: "709896777026",
+  appId: "1:709896777026:web:5059641fc47682bacd2cdb"
 };
